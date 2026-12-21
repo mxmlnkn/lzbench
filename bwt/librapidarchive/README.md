@@ -23,5 +23,7 @@ build through its include directory. The vendored `bzlib.h` includes
 `src/external/libsais_prefix.h`; both are copied from upstream and prefix the symbols so lzbench's
 stock bzip2 and libbsc codecs can be linked into the same binary.
 
-`tools/sync-indexed-bzip2.py` updates this subset from a librapidarchive tag or commit and reports
+Local patch: `src/core/Statistics.hpp` avoids `std::isfinite`, which is undefined under lzbench's
+global `-ffast-math` and triggers `-Wnan-infinity-disabled` on Clang 22. `tools/sync-indexed-bzip2.py`
+re-applies this patch when it updates the subset from a librapidarchive tag or commit and reports
 files that need a `mk/indexed_bzip2.mk` update.

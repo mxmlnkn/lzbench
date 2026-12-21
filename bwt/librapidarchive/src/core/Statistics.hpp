@@ -98,7 +98,9 @@ struct Statistics
         /* The sample variance needs at least two samples, and identical samples have zero spread. Feeding
          * NaN or zero into log10() would make the magnitude non-finite and its cast to int undefined.
          * Format the value without an uncertainty in that case. */
-        if ( !std::isfinite( uncertainty ) || ( uncertainty <= 0 ) ) {
+        /* std::isfinite is undefined under lzbench's global -ffast-math (Clang 22
+         * -Wnan-infinity-disabled), so require a sample count and bounded positive uncertainty instead. */
+        if ( ( count < 2 ) || !( uncertainty > 0 ) || ( uncertainty > std::numeric_limits<double>::max() ) ) {
             result << std::setprecision( 6 );
             if ( includeBounds ) {
                 result << min << " <= ";
